@@ -1386,19 +1386,10 @@
       id: 'motherhood-pm',
       type: 'Article',
       featured: true,
-      title: "Motherhood Made Me a Sharper Product Manager—Here's How",
-      desc: "Exploring how everyday experiences as a mother sharpen the core skills every PM needs: empathy, prioritization, and learning from failure.",
-      date: "June 2025", readTime: "6 min read", tag: "Personal Reflection",
-      body: `<p>Before I became a mother, I thought I understood empathy. I'd done user interviews, built personas, mapped journeys. But nothing stress-tested my PM instincts quite like becoming responsible for a tiny human who couldn't articulate what they needed—but made it very clear when something was wrong.</p>
-        <h3>1. Radical Prioritisation Under Constraints</h3>
-        <p>New mothers operate with zero slack. When you have a 4am wake-up and a 9am stakeholder review, you stop asking "what's nice to have?" and start asking "what will break everything if I skip it?" I brought that same ruthlessness to my roadmap. Features that didn't directly move a needle got cut—not deferred, cut.</p>
-        <h3>2. Empathy Without Over-Indexing</h3>
-        <p>Parenting taught me that understanding someone's pain doesn't mean solving every complaint. Users, like toddlers, often want things that aren't good for them. The PM's job is to understand the underlying need, not react to the surface request. "I want a button here" often means "I'm confused by this flow."</p>
-        <h3>3. Communicating Without Jargon</h3>
-        <p>Try explaining bedtime to a three-year-old using abstractions. It doesn't work. I started applying the same clarity test to my product communications: if I couldn't explain the "why" in two sentences a non-technical person could understand, the reasoning probably wasn't solid enough yet.</p>
-        <h3>4. Failing Fast, Recovering Faster</h3>
-        <p>Children fall. Constantly. The goal isn't to prevent every fall—it's to create an environment where falls are survivable and recovery is quick. I stopped trying to de-risk every release and started building better feedback loops so we could course-correct faster.</p>
-        <p><strong>The takeaway:</strong> The skills that make you a present, attentive parent—patience, prioritisation, clear communication, resilience—are exactly the skills that make you a better PM. Life experience compounds, if you let it.</p>`
+      title: "Motherhood Made Me a Sharper Product Manager—Here’s How",
+      desc: "Motherhood has strengthened my product management skills by teaching me to put user needs ahead of personal bias, make decisions with imperfect data, prioritize ruthlessly, and continuously experiment. Great product management isn’t just about frameworks — it’s about empathy, adaptability, and thoughtful trade-offs.",
+      date: 'March 2026', readTime: 'LinkedIn', tag: 'Product Management, End User Experience, Empathy',
+      url: 'https://www.linkedin.com/pulse/motherhood-made-me-sharper-product-managerheres-how-marathe-qqgpf/'
     }
   ];
 
@@ -1406,13 +1397,19 @@
   const TYPE_CLASS = { 'Article':'work-type-article', 'Case Study':'work-type-casestudy', 'Mini Project':'work-type-project', 'Mockup':'work-type-project' };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  const tagList = e => String(e.tag || '').split(',').map(s => s.trim()).filter(Boolean);
+  function openItem(id) {
+    const e = CONTENT.find(x => x.id === id);
+    if (!e) return;
+    if (e.url) window.open(e.url, '_blank', 'noopener'); else openDetail(id);
+  }
   function cardHTML(e) {
     const click = e.url ? `window.open('${esc(e.url)}','_blank','noopener')` : `openDetail('${esc(e.id)}')`;
     return `<div class="work-card" onclick="${click}" style="cursor:pointer;">
       <div class="work-card-top"><span class="work-type-badge ${TYPE_CLASS[e.type] || 'work-type-article'}">${esc(e.type)}</span><div class="work-card-arrow">${e.url ? '↗' : '→'}</div></div>
       <div class="work-card-title">${esc(e.title)}</div>
       <div class="work-card-desc">${esc(e.desc || '')}</div>
-      <div class="work-card-meta"><span>${esc(e.date || '')}</span><span>${esc(e.readTime || '')}</span><span>${esc(e.tag || '')}</span></div>
+      <div class="work-card-meta"><span>${esc(e.date || '')}</span><span>${esc(e.readTime || '')}</span><span>${esc(tagList(e).slice(0, 2).join(' · '))}</span></div>
     </div>`;
   }
   function fillGrid(id, items, emptyMsg) {
@@ -1426,11 +1423,11 @@
 
     const f = CONTENT.find(e => e.featured);
     if (f) {
-      document.getElementById('hero-visual').innerHTML = `<div class="hero-card" onclick="openDetail('${esc(f.id)}')" style="cursor:pointer;">
+      document.getElementById('hero-visual').innerHTML = `<div class="hero-card" onclick="openItem('${esc(f.id)}')" style="cursor:pointer;">
         <div class="hero-card-label">Latest thinking</div>
         <div class="hero-card-title">${esc(f.title)}</div>
         <div class="hero-card-desc">${esc(f.desc || '')}</div>
-        <div class="hero-card-tags"><span class="tag">${esc(f.tag || '')}</span></div></div>`;
+        <div class="hero-card-tags">${tagList(f).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>`;
       const fs = document.getElementById('featured-section');
       fs.style.display = '';
       fs.innerHTML = `<div class="featured-inner"><div class="section-header"><h2 class="section-title">Featured</h2></div>
@@ -1438,7 +1435,7 @@
           <div class="featured-badge">Editor's Pick</div>
           <h3 class="featured-headline">${esc(f.title)}</h3>
           <p class="featured-desc">${esc(f.desc || '')}</p>
-          <a href="#" class="read-more-link" onclick="openDetail('${esc(f.id)}');return false;">Read more
+          <a href="#" class="read-more-link" onclick="openItem('${esc(f.id)}');return false;">Read more
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
         <div class="featured-visual"><div class="featured-visual-icon">🌸</div><div class="featured-visual-label">${esc(f.type)} · ${esc(f.readTime || '')}</div></div></div></div>`;
