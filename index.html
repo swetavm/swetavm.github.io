@@ -573,6 +573,8 @@
   .work-type-article { background: var(--lavender-100); color: var(--lavender-700); }
   .work-type-casestudy { background: #ffe4e6; color: #be185d; }
   .work-type-project { background: #ecfdf5; color: #065f46; }
+  .work-type-post { background: #e0f2fe; color: #075985; }
+  .li-follow { margin-top: 32px; }
   .work-type-video { background: #fff7ed; color: #9a3412; }
 
   .work-card-arrow {
@@ -1019,6 +1021,7 @@
     <li><a href="#" class="active" data-tab="home" onclick="setTab('home');return false;">Home</a></li>
     <li><a href="#" data-tab="mini-projects" onclick="setTab('mini-projects');return false;">Mini Projects</a></li>
     <li><a href="#" data-tab="articles" onclick="setTab('articles');return false;">Articles & Case Studies</a></li>
+    <li id="nav-linkedin" style="display:none;"><a href="#" data-tab="linkedin" onclick="setTab('linkedin');return false;">LinkedIn Posts</a></li>
     <li><a href="#" data-tab="about" onclick="setTab('about');return false;">About Me</a></li>
     <li><a href="#" data-tab="contact" onclick="setTab('contact');return false;">Contact</a></li>
   </ul>
@@ -1033,6 +1036,7 @@
   <a href="#" class="active" onclick="setTab('home');toggleMenu();return false;">Home</a>
   <a href="#" onclick="setTab('mini-projects');toggleMenu();return false;">Mini Projects</a>
   <a href="#" onclick="setTab('articles');toggleMenu();return false;">Articles & Case Studies</a>
+  <a href="#" id="nav-linkedin-m" style="display:none;" onclick="setTab('linkedin');toggleMenu();return false;">LinkedIn Posts</a>
   <a href="#" onclick="setTab('about');toggleMenu();return false;">About Me</a>
   <a href="#" onclick="setTab('contact');toggleMenu();return false;">Contact</a>
 </div>
@@ -1062,6 +1066,25 @@
     <a href="#" class="section-link" onclick="setTab('articles');return false;">View all →</a>
   </div>
   <div class="work-grid" id="grid-latest"></div>
+</section>
+
+<section id="linkedin-home" style="display:none;max-width:1200px;margin:0 auto;padding:8px 3rem 72px;">
+  <div class="section-header">
+    <h2 class="section-title">From LinkedIn</h2>
+    <a href="#" class="section-link" onclick="setTab('linkedin');return false;">View all →</a>
+  </div>
+  <div class="work-grid" id="grid-linkedin-home"></div>
+  <p class="li-follow"><a class="btn-secondary" href="https://www.linkedin.com/in/sweta-marathe/" target="_blank" rel="noopener">Follow me on LinkedIn ↗</a></p>
+</section>
+</div>
+
+<div class="tab-section" data-tab="linkedin" style="display:none;">
+<section style="max-width:1200px;margin:0 auto;padding:72px 3rem;">
+  <div class="section-header">
+    <h2 class="section-title">LinkedIn Posts</h2>
+  </div>
+  <div class="work-grid" id="grid-linkedin"></div>
+  <p class="li-follow"><a class="btn-secondary" href="https://www.linkedin.com/in/sweta-marathe/" target="_blank" rel="noopener">Follow me on LinkedIn ↗</a></p>
 </section>
 </div>
 
@@ -1353,7 +1376,8 @@
   // ════════════════════════════════════════════════════════════════════
   //  YOUR CONTENT — add, edit or delete entries here. Nothing else to touch.
   //
-  //  type:     'Article' | 'Case Study' | 'Mini Project' | 'Mockup'
+  //  type:     'Article' | 'Case Study' | 'Mini Project' | 'Mockup' | 'LinkedIn Post'
+  //            ('LinkedIn Post' entries appear in "From LinkedIn" on the home page and in the "LinkedIn Posts" tab — both stay hidden until you add one.)
   //            (Articles and Case Studies appear in the "Articles & Case Studies" tab;
   //             Mini Projects and Mockups appear in the "Mini Projects" tab)
   //  featured: true on ONE entry to show it in the hero card at the top of the home page
@@ -1392,7 +1416,7 @@
   ];
 
   // ── rendering (no need to edit below) ───────────────────────────────────
-  const TYPE_CLASS = { 'Article':'work-type-article', 'Case Study':'work-type-casestudy', 'Mini Project':'work-type-project', 'Mockup':'work-type-project' };
+  const TYPE_CLASS = { 'Article':'work-type-article', 'Case Study':'work-type-casestudy', 'Mini Project':'work-type-project', 'Mockup':'work-type-project', 'LinkedIn Post':'work-type-post' };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   const tagList = e => String(e.tag || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -1415,9 +1439,19 @@
   }
   function renderSite() {
     const isProject = e => e.type === 'Mini Project' || e.type === 'Mockup';
-    fillGrid('grid-latest', CONTENT.slice(0, 4), 'New work is on the way — check back soon.');
+    const isPost = e => e.type === 'LinkedIn Post';
+    const posts = CONTENT.filter(isPost);
+    fillGrid('grid-latest', CONTENT.filter(e => !isPost(e)).slice(0, 4), 'New work is on the way — check back soon.');
     fillGrid('grid-projects', CONTENT.filter(isProject), 'Mini projects and mockups are on the way — check back soon.');
-    fillGrid('grid-articles', CONTENT.filter(e => !isProject(e)), 'Articles and case studies are on the way — check back soon.');
+    fillGrid('grid-articles', CONTENT.filter(e => !isProject(e) && !isPost(e)), 'Articles and case studies are on the way — check back soon.');
+
+    if (posts.length) {
+      ['linkedin-home'].forEach(id => document.getElementById(id).style.display = '');
+      document.getElementById('nav-linkedin').style.display = '';
+      document.getElementById('nav-linkedin-m').style.display = '';
+      fillGrid('grid-linkedin-home', posts.slice(0, 3), '');
+      fillGrid('grid-linkedin', posts, '');
+    }
 
     const f = CONTENT.find(e => e.featured);
     if (f) {
