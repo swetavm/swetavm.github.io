@@ -1055,8 +1055,6 @@
 </div>
 
 <!-- FEATURED -->
-<div class="featured-section" id="featured-section" style="display:none;"></div>
-
 <!-- LATEST WORK -->
 <section id="work">
   <div class="section-header">
@@ -1358,7 +1356,7 @@
   //  type:     'Article' | 'Case Study' | 'Mini Project' | 'Mockup'
   //            (Articles and Case Studies appear in the "Articles & Case Studies" tab;
   //             Mini Projects and Mockups appear in the "Mini Projects" tab)
-  //  featured: true on ONE entry to show it in the hero card and "Featured" block
+  //  featured: true on ONE entry to show it in the hero card at the top of the home page
   //  body:     your write-up as HTML: <p>…</p>, <h3>…</h3>, <ul><li>…</li></ul>,
   //            <img src="assets/my-mockup.png" alt="…">, <a href="…">…</a>
   //            Mockup page:  <a href="mockups/my-idea/index.html" target="_blank">Open the interactive mockup →</a>
@@ -1428,17 +1426,6 @@
         <div class="hero-card-title">${esc(f.title)}</div>
         <div class="hero-card-desc">${esc(f.desc || '')}</div>
         <div class="hero-card-tags">${tagList(f).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>`;
-      const fs = document.getElementById('featured-section');
-      fs.style.display = '';
-      fs.innerHTML = `<div class="featured-inner"><div class="section-header"><h2 class="section-title">Featured</h2></div>
-        <div class="featured-card"><div>
-          <div class="featured-badge">Editor's Pick</div>
-          <h3 class="featured-headline">${esc(f.title)}</h3>
-          <p class="featured-desc">${esc(f.desc || '')}</p>
-          <a href="#" class="read-more-link" onclick="openItem('${esc(f.id)}');return false;">Read more
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </div>
-        <div class="featured-visual"><div class="featured-visual-icon">🌸</div><div class="featured-visual-label">${esc(f.type)} · ${esc(f.readTime || '')}</div></div></div></div>`;
     }
     if (CONTACT_EMAIL) document.getElementById('contact-form').style.display = 'flex';
   }
